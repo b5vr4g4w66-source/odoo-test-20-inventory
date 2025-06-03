@@ -1,0 +1,124 @@
+---
+# Use python3 interpreter
+ansible_python_interpreter: "/usr/bin/python3"
+
+# Odoo vars
+odoo_role_odoo_user: odoo
+odoo_role_odoo_dbs: [odoo]
+domains: "{{ [ inventory_hostname ] }}"
+
+# Odoo role
+odoo_role_download_strategy: "tar"
+odoo_role_odoo_version: "18.0"
+odoo_role_odoo_release: "18.0_2025_06_03"
+odoo_role_odoo_url: "https://git.coopdevs.org/coopdevs/odoo/OCB/-/archive/{{ odoo_role_odoo_release }}/OCB-{{ odoo_role_odoo_release }}.tar.gz"
+odoo_role_python_version: "3.12.10"
+
+# Odoo provisioning
+odoo_provisioning_version: "v0.8.1"
+
+# Enables the web db manager, needed by backups
+odoo_role_list_db: true
+odoo_role_workers: 4
+
+odoo_role_enable_queue_job: false
+odoo_role_channels: root:2
+
+# Nginx configuration
+nginx_configs:
+  upstream:
+    - upstream odoo { server 127.0.0.1:8069; }
+    - upstream nexporter { server 127.0.0.1:9100; }
+
+nginx_sites:
+  odoo:
+    - |
+      listen 80;
+      server_name {{ domains | default([inventory_hostname]) | join(' ') }};
+      rewrite ^(.*)$ https://$host$1 permanent;
+  odoo.ssl:
+    - |
+      listen 443 ssl;
+      ssl_certificate /etc/letsencrypt/live/{{ inventory_hostname }}/fullchain.pem;
+      ssl_certificate_key /etc/letsencrypt/live/{{ inventory_hostname }}/privkey.pem;
+      include /etc/letsencrypt/options-ssl-nginx.conf;
+      ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+      server_name {{ domains | default([inventory_hostname]) | join(' ') }};
+      proxy_read_timeout 720s;
+      proxy_connect_timeout 720s;
+      proxy_send_timeout 720s;
+      proxy_set_header X-Forwarded-Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_set_header X-Real-IP $remote_addr;
+      ssl on;
+      access_log /var/log/nginx/odoo.access.log;
+      error_log /var/log/nginx/odoo.error.log;
+      location / {
+        proxy_redirect off;
+        proxy_pass http://odoo;
+      }
+      location /longpolling/ {
+        proxy_pass http://127.0.0.1:8072;
+
+        proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+        proxy_redirect off;
+
+        proxy_set_header    Host            $host;
+        proxy_set_header    X-Real-IP       $remote_addr;
+        proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Proto https;
+      }
+      gzip_types text/css text/less text/plain text/xml application/xml application/json application/javascript;
+      gzip on;
+
+
+odoo_role_odoo_core_modules_dict:
+  shared:
+    - account
+    - analytic
+    - auth_signup
+    - base
+    - base_automation
+    - base_custom_filter
+    - base_iban
+    - base_import
+    - base_menu_visibility_restriction
+    - base_optional_quick_create
+    - base_setup
+    - base_vat
+    - contacts
+    - crm
+    - hr
+    - hr_attendance
+    - hr_expense
+    - hr_recruitment
+    - hr_timesheet
+    - l10n_es
+    - maintenance
+    - point_of_sale
+    - product
+    - project
+    - purchase
+    - repair
+    - sale_management
+    - survey
+    - web
+    - web_kanban_gauge
+    - website_sale
+
+odoo_role_odoo_community_modules_dict:
+  shared:
+    - base_iso3166
+    - web_no_bubble
+    - web_refresher
+    - web_responsive
+    - website_odoo_debranding
+
+extra_dependencies: ["freetds-dev", "postgis"]
+
+mailhog_enabled: true
+mailhog_basic_auth_enabled: true
+mailhog_basic_auth_user: admin
+mailhog_basic_auth_pass: admin
+mailhog_basic_auth_file: /etc/nginx/.htpasswd-mailhog

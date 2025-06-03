@@ -1,0 +1,67 @@
+---
+skip_certbot_force_update: false
+domains:
+  [
+    odoo-test-18.devs.coop
+  ]
+system_administrators:
+  - name: daniel
+    ssh_key: "{{ inventory_dir }}/../pub_keys/daniel.pub"
+    state: present
+  - name: kon
+    ssh_key: "{{ inventory_dir }}/../pub_keys/kon.pub"
+    state: present
+  - name: lai
+    ssh_key: "{{ inventory_dir }}/../pub_keys/lai.pub"
+    state: present
+  - name: jordi
+    ssh_key: "{{ inventory_dir }}/../pub_keys/jordi.pub"
+    state: present
+  - name: sergi
+    ssh_key: "{{ inventory_dir }}/../pub_keys/sergi.pub"
+    state: present
+  - name: cesar
+    ssh_key: "{{ inventory_dir }}/../pub_keys/cesar.pub"
+    state: present
+  - name: adria
+    ssh_key: "{{ inventory_dir }}/../pub_keys/adria.pub"
+    state: present
+developers: []
+
+# Let's Encrypt conf
+certificate_authority_email: "sysadmin@coopdevs.org"
+
+# Set 'development_environment' to "true" to skip SSL and nginx tasks
+development_environment: false
+
+# Enable backups
+backups_role_enabled: false
+
+# Enable monitoring
+monitoring_enabled: false
+monitoring_promtail_enabled: false
+# monitoring_promtail_modules_enabled: ["odoo"]
+
+# Firewall basic configuration
+firewall_enabled: true
+firewall_allowed_tcp_ports:
+  - "22" # for SSH
+  - "80" # for HTTP. Nginx redirects it to 443
+  - "443" # for HTTPS.
+
+security_autoupdate_reboot: true
+security_autoupdate_reboot_time: "01:00"
+security_autoupdate_mail_to: "sysadmin@coopdevs.org"
+security_autoupdate_mail_on_error: true
+
+# basic_auth_users:
+#   - {
+#     "path": "/etc/nginx/.nexporter.htpasswd",
+#     "name": "nexporter",
+#     "password": "{{ basic_auth_user_nexporter_password }}",
+#   }
+
+odoo_role_dbfilter_enabled: false
+
+odoo_role_odoo_dbs:
+  - odoo

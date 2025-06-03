@@ -1,0 +1,5 @@
+NAME="odoo-test-18"
+DISTRIBUTUIN="ubuntu"
+RELEASE="noble"
+ARCH="amd64"
+HOST="$NAME.local"

@@ -1,0 +1,9 @@
+[dev]
+odoo-test-18.local
+
+[prod]
+odoo-test-18.devs.coop ansible_host=167.235.17.163
+
+[odoo_servers:children]
+prod
+dev
