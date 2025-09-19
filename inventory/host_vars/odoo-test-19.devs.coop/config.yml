@@ -2,7 +2,7 @@
 skip_certbot_force_update: false
 domains:
   [
-    odoo-test-18.devs.coop
+    odoo-test-19.devs.coop
   ]
 system_administrators:
   - name: daniel

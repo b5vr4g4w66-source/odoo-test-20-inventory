@@ -9,13 +9,13 @@ domains: "{{ [ inventory_hostname ] }}"
 
 # Odoo role
 odoo_role_download_strategy: "tar"
-odoo_role_odoo_version: "18.0"
-odoo_role_odoo_release: "18.0_2025_06_03"
+odoo_role_odoo_version: "19.0"
+odoo_role_odoo_release: "19.0_2025-09-19"
 odoo_role_odoo_url: "https://git.coopdevs.org/coopdevs/odoo/OCB/-/archive/{{ odoo_role_odoo_release }}/OCB-{{ odoo_role_odoo_release }}.tar.gz"
-odoo_role_python_version: "3.12.10"
+odoo_role_python_version: "3.12.11"
 
 # Odoo provisioning
-odoo_provisioning_version: "v0.8.1"
+odoo_provisioning_version: "v0.8.3"
 
 # Enables the web db manager, needed by backups
 odoo_role_list_db: true
@@ -108,12 +108,7 @@ odoo_role_odoo_core_modules_dict:
     - website_sale
 
 odoo_role_odoo_community_modules_dict:
-  shared:
-    - base_iso3166
-    - web_no_bubble
-    - web_refresher
-    - web_responsive
-    - website_odoo_debranding
+  shared:  []
 
 extra_dependencies: ["freetds-dev", "postgis"]
 
